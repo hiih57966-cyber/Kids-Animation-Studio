@@ -11,7 +11,7 @@
 <header><div><h1>✨ Kids Animation Studio</h1><p>Character workshop · first look</p></div><span class="tag">BOY + GIRL · 3D PREVIEW</span></header>
 <main><section class="stage" id="stage"><div class="hint">Drag to rotate · Scroll to zoom</div></section>
 <div class="controls"><button id="both" class="active">Both characters</button><button id="girl">Girl · Mini Rafaella</button><button id="boy">Boy</button></div>
-<p class="note">A more natural character study with smaller heads, softer facial details and taller body proportions. This is still a stylized 3D preview, not photorealistic CGI.</p></main>
+<p class="note">Reference-inspired pair: Mini Rafaella girl with blonde braids, pink bow, floral frock and white sneakers; chubby toddler boy with fluffy brown hair, dinosaur-print blue T-shirt, blue shorts and red-white sneakers.</p></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -75,19 +75,28 @@ function makeGirl(){const g=new THREE.Group();g.position.x=-1.35;
  for(let i=0;i<9;i++){const a=i*Math.PI*2/9;sph(g,white,[Math.cos(a)*.43,.76,Math.sin(a)*.31+.015],[.035,.045,.025]);}
  return g}
 function makeBoy(){const g=new THREE.Group();g.position.x=1.35;
- body(g,blue,true);
- // shirt stripes, collar and sleeve seams
- for(let i=-2;i<=2;i++){mesh(g,new THREE.BoxGeometry(.055,.62,.012),white,[i*.115,1.34,.253]);}
+ // soft toddler torso, rounded sleeves and little hands
+ sph(g,blue,[0,1.30,0],[.43,.49,.28]);
+ sph(g,blue,[-.39,1.48,0],[.18,.2,.2]);sph(g,blue,[.39,1.48,0],[.18,.2,.2]);
+ capsule(g,skin,[-.49,1.39,.02],[-.56,1.02,.13],.115,.10);capsule(g,skin,[.49,1.39,.02],[.56,1.02,.13],.115,.10);
+ sph(g,skin,[-.56,1.0,.13],[.11,.12,.1]);sph(g,skin,[.56,1.0,.13],[.11,.12,.1]);
+ sph(g,denim,[0,.78,0],[.39,.25,.26]);
+ // dinosaur print on the blue shirt
+ const dino=M('#6b9e62'),dinoLight=M('#b5d98a');
+ sph(g,dino,[.02,1.34,.285],[.115,.16,.035]);sph(g,dino,[.105,1.49,.29],[.09,.085,.04]);
+ sph(g,dinoLight,[.13,1.50,.326],[.012,.014,.009]);sph(g,dino,[-.105,1.45,.28],[.12,.045,.035]);
+ for(let i=0;i<3;i++)sph(g,dinoLight,[-.035+i*.055,1.51,.29],[.025,.05,.02]);
+ sph(g,dino,[.07,1.20,.28],[.045,.09,.025]);sph(g,dino,[0,1.20,.28],[.045,.09,.025]);
  curve(g,[[-.16,1.7,.19],[0,1.62,.27],[.16,1.7,.19]],.025,white);
- // shorts hems
  for(const x of [-.18,.18]){mesh(g,new THREE.BoxGeometry(.28,.035,.31),blueLight,[x,.65,.005]);}
- const head=sph(g,skin,[0,2.12,0],[.48,.57,.405]);face(g);
- for(const x of [-.47,.47])sph(g,skin,[x,2.12,0],[.105,.15,.09]);
- // layered swept hair, no single helmet shape
+ const head=sph(g,skin,[0,2.12,0],[.46,.51,.385]);face(g);
+ for(const x of [-.45,.45])sph(g,skin,[x,2.12,0],[.115,.15,.10]);
+ sph(g,M('#54252a'),[0,1.975,.355],[.105,.085,.035]);sph(g,M('#e98288'),[0,1.94,.383],[.058,.026,.012]);
  sph(g,hairBoy,[0,2.49,-.025],[.43,.29,.36]);
- for(let i=0;i<9;i++){const x=-.39+i*.097;const y=2.56+Math.sin(i*.72)*.065;sph(g,i%3===0?hairHi:hairBoy,[x,y,.22],[.15,.18,.2]);}
- for(let i=0;i<4;i++){sph(g,hairHi,[-.34+i*.1,2.38,.32],[.13,.16,.1]);}
- legsAndShoes(g,blueLight);
+ for(let i=0;i<11;i++){const x=-.42+i*.084;const y=2.55+Math.sin(i*.72)*.075;sph(g,i%3===0?hairHi:hairBoy,[x,y,.20],[.14,.17,.18]);}
+ for(let i=0;i<5;i++){sph(g,hairHi,[-.36+i*.13,2.38,.30],[.12,.15,.10]);}
+ sph(g,hairBoy,[-.43,2.36,.03],[.13,.20,.19]);sph(g,hairBoy,[.43,2.36,.03],[.13,.20,.19]);
+ for(const x of [-.20,.20]){capsule(g,skin,[x,.72,0],[x,.19,.01],.12,.095);sph(g,white,[x,.105,.12],[.20,.115,.31]);sph(g,M('#d94d50'),[x,.12,.29],[.15,.055,.09]);sph(g,sole,[x,.035,.13],[.20,.035,.30]);}
  return g}
 const girl=makeGirl(),boy=makeBoy();scene.add(girl,boy);
 const cloudMat=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.32});
