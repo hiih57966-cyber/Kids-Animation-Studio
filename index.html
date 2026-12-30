@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kids Animation Studio — Character Preview</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#32244e,#111322 65%);color:#fff;min-height:100vh}header{padding:22px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:clamp(20px,3vw,30px);margin:0}header p{margin:5px 0 0;color:#c9c2d8;font-size:13px}.tag{border:1px solid #6e5c91;border-radius:30px;padding:8px 12px;font-size:12px;color:#e4d8ff}main{max-width:1100px;margin:auto;padding:0 18px 24px}.stage{height:min(68vh,650px);min-height:410px;border:1px solid #51466c;border-radius:24px;overflow:hidden;background:linear-gradient(#9cb8d0 0%,#d8c9d8 58%,#d7b7c2 100%);position:relative;box-shadow:0 20px 70px #0007}canvas{display:block;width:100%;height:100%}.hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#19152acc;border:1px solid #ffffff38;padding:8px 13px;border-radius:30px;font-size:12px;white-space:nowrap;color:#fff}.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0}.controls button{border:1px solid #74648f;background:#29213d;color:#fff;border-radius:14px;padding:12px 20px;font-size:14px;font-weight:650;cursor:pointer}.controls button.active{background:#f1b5d2;color:#29182a;border-color:#f1b5d2}.note{max-width:760px;margin:12px auto;color:#c8c3d4;text-align:center;font-size:13px;line-height:1.6}.error{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#24172a}
+</style>
+</head>
+<body>
+<header><div><h1>✨ Kids Animation Studio</h1><p>Character workshop · first look</p></div><span class="tag">BOY + GIRL · 3D PREVIEW</span></header>
+<main><section class="stage" id="stage"><div class="hint">Drag to rotate · Scroll to zoom</div></section>
+<div class="controls"><button id="both" class="active">Both characters</button><button id="girl">Girl · Mini Rafaella</button><button id="boy">Boy</button></div>
+<p class="note">Two original, matching story characters are together in one scene. This is the first 3D character draft; we can refine their face, hair, clothes and proportions from your reference pictures.</p></main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#stage');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#b7c9d6');scene.fog=new THREE.Fog('#b7c9d6',10,23);
+const camera=new THREE.PerspectiveCamera(34,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,3.25,10.8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.65,0);controls.enableDamping=true;controls.minDistance=6;controls.maxDistance=16;controls.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7894,2.1));const key=new THREE.DirectionalLight(0xfff2df,3.2);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const rim=new THREE.DirectionalLight(0xc4dfff,2);rim.position.set(5,5,-4);scene.add(rim);
+const mat=(c,r=.72)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const skin=mat('#f2c49e'), blush=mat('#e88f91'), white=mat('#fff7ed'), dark=mat('#342638'), eye=mat('#3b251f',.25), shine=new THREE.MeshBasicMaterial({color:'#fff'});
+const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),mat('#e9d5d9'));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+function ball(g,m,p,s){const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.position.set(...p);o.scale.set(...s);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+function tube(g,pts,r,m){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,32,r,10,false),m);o.castShadow=true;g.add(o);return o}
+function eyePair(g,z,scale=1){for(const x of [-.205,.205]){ball(g,white,[x,2.22,z],[.105*scale,.135*scale,.055]);ball(g,eye,[x+.012,2.215,z+.047],[.067*scale,.091*scale,.035]);ball(g,shine,[x-.008,2.26,z+.078],[.023,.028,.012]);ball(g,shine,[x+.035,2.19,z+.078],[.011,.013,.008]);}}
+function makeGirl(){const g=new THREE.Group();g.position.x=-1.35;
+ball(g,mat('#e9a9c6'),[0,1.25,0],[.48,.53,.3]); // dress torso
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.25,.66,.82,48,1),mat('#f08db8'));skirt.position.y=.75;skirt.castShadow=true;g.add(skirt);
+for(let i=0;i<7;i++){const a=i*Math.PI*2/7;ball(g,mat('#ffd0df'),[Math.cos(a)*.47,.75,Math.sin(a)*.34],[.11,.37,.08]);}
+ball(g,skin,[0,2.08,0],[.49,.57,.42]);eyePair(g,.37,1.03);
+ball(g,blush,[-.32,2.02,.345],[.095,.052,.025]);ball(g,blush,[.32,2.02,.345],[.095,.052,.025]);
+tube(g,[[-.105,1.98,.404],[-.05,1.94,.43],[0,1.935,.435],[.06,1.95,.43],[.11,1.98,.4]],.018,dark);
+const hair=mat('#f3c45c');ball(g,hair,[0,2.49,-.01],[.52,.35,.44]);ball(g,hair,[-.42,2.28,-.02],[.15,.42,.4]);ball(g,hair,[.42,2.28,-.02],[.15,.42,.4]);
+for(const x of [-.48,.48]){tube(g,[[x,2.2,-.05],[x*1.12,1.95,-.03],[x*1.15,1.68,.02],[x*1.1,1.48,.05]],.085,hair);for(let j=0;j<3;j++)ball(g,mat(j%2?'#e9b64e':'#ffda7a'),[x*(1.03+j*.03),1.98-j*.16,.04],[.09,.11,.09]);}
+const bow=mat('#ed5b94');ball(g,bow,[.35,2.68,.05],[.19,.12,.08]);ball(g,bow,[.58,2.68,.05],[.19,.12,.08]);ball(g,mat('#ffd5e5'),[.47,2.68,.12],[.055,.06,.04]);
+for(const x of [-.55,.55]){const arm=ball(g,skin,[x,1.45,.01],[.14,.43,.14]);arm.rotation.z=x*.35;ball(g,skin,[x*1.13,1.1,.04],[.14,.14,.14]);}
+for(const x of [-.22,.22]){const leg=ball(g,skin,[x,.22,0],[.13,.35,.13]);ball(g,white,[x,.06,.1],[.2,.12,.31]);ball(g,mat('#f08db8'),[x,.08,.28],[.13,.035,.04]);}
+return g}
+function makeBoy(){const g=new THREE.Group();g.position.x=1.35;
+ball(g,mat('#68a9d8'),[0,1.25,0],[.45,.5,.3]);const shorts=new THREE.Mesh(new THREE.BoxGeometry(.68,.38,.38),mat('#416c9d'));shorts.position.set(0,.68,0);shorts.castShadow=true;g.add(shorts);
+ball(g,skin,[0,2.08,0],[.49,.57,.42]);eyePair(g,.37,1.02);ball(g,blush,[-.32,2.02,.345],[.08,.045,.025]);ball(g,blush,[.32,2.02,.345],[.08,.045,.025]);tube(g,[[-.1,1.98,.405],[-.05,1.94,.43],[0,1.94,.435],[.06,1.95,.43],[.1,1.98,.405]],.017,dark);
+const hair=mat('#593b2c');ball(g,hair,[0,2.48,-.02],[.53,.35,.45]);for(let i=0;i<5;i++){const x=-.35+i*.17;ball(g,hair,[x,2.68+(i%2)*.04,.04],[.19,.17,.2]);}
+for(const x of [-.55,.55]){const arm=ball(g,skin,[x,1.45,.01],[.14,.43,.14]);arm.rotation.z=x*.35;ball(g,skin,[x*1.13,1.1,.04],[.14,.14,.14]);}
+for(const x of [-.22,.22]){ball(g,skin,[x,.22,0],[.13,.35,.13]);ball(g,mat('#f4f1e8'),[x,.06,.12],[.2,.12,.31]);ball(g,mat(x<0?'#e56b63':'#69b6d7'),[x,.08,.29],[.13,.035,.04]);}
+for(let i=-2;i<=2;i++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.12,.7,.012),mat('#f4f7ff'));stripe.position.set(i*.15,1.28,.306);g.add(stripe);}
+return g}
+const girl=makeGirl(),boy=makeBoy();scene.add(girl,boy);
+const cloudMat=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.35});for(const [x,y,s] of [[-4,4,.7],[3.7,4.4,.9],[0,4.8,.5]]){const c=new THREE.Group();for(let i=0;i<4;i++)ball(c,cloudMat,[i*.3,Math.sin(i)*.12,0],[s*.5,s*.25,s*.2]);c.position.set(x,y,-3);scene.add(c);}
+function show(which){girl.visible=which!=='boy';boy.visible=which!=='girl';document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.id===which));}
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>show(b.id)));
+const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};new ResizeObserver(resize).observe(host);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+</script></body></html>
