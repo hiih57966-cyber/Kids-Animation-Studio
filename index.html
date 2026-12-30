@@ -32,9 +32,12 @@ function mesh(g,geo,ma,pos,scale,rot){const o=new THREE.Mesh(geo,ma);o.position.
 function sph(g,ma,p,s){return mesh(g,new THREE.SphereGeometry(1,40,32),ma,p,s)}
 function capsule(g,ma,a,b,r1,r2){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(g,new THREE.CylinderGeometry(r2,r1,d.length(),24,1),ma,A.clone().add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());sph(g,ma,a,[r1,r1,r1]);sph(g,ma,b,[r2,r2,r2]);return o}
 function curve(g,pts,r,ma){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const o=mesh(g,new THREE.TubeGeometry(c,36,r,12,false),ma,[0,0,0]);return o}
-const blinkLids=[];\nfunction face(g){ // detailed eye area, nose and smile\n for(const x of [-.205,.205]){
+const blinkLids=[];
+function face(g){ // detailed eye area, nose and smile
+ for(const x of [-.205,.205]){
   sph(g,white,[x,2.23,.315],[.087,.112,.045]);sph(g,iris,[x+.004,2.225,.354],[.057,.076,.026]);sph(g,pupil,[x+.006,2.22,.374],[.033,.052,.018]);sph(g,glint,[x-.014,2.26,.389],[.019,.023,.009]);sph(g,glint,[x+.028,2.19,.389],[.009,.011,.006]);
-  curve(g,[[x-.085,2.33,.33],[x-.035,2.35,.35],[x+.035,2.35,.35],[x+.085,2.33,.33]],.012,dark);\n  const lid=sph(g,skin,[x,2.23,.485],[.115,.002,.025]);blinkLids.push(lid);
+  curve(g,[[x-.085,2.33,.33],[x-.035,2.35,.35],[x+.035,2.35,.35],[x+.085,2.33,.33]],.012,dark);
+  const lid=sph(g,skin,[x,2.23,.485],[.115,.002,.025]);blinkLids.push(lid);
  }
  sph(g,skinLight,[0,2.105,.345],[.038,.055,.035]);
  sph(g,M('#d98e7d'),[-.29,2.06,.29],[.065,.032,.012]);sph(g,M('#d98e7d'),[.29,2.06,.29],[.065,.032,.012]);
