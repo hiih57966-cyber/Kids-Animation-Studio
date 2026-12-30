@@ -11,7 +11,7 @@
 <header><div><h1>✨ Kids Animation Studio</h1><p>Character workshop · first look</p></div><span class="tag">BOY + GIRL · 3D PREVIEW</span></header>
 <main><section class="stage" id="stage"><div class="hint">Drag to rotate · Scroll to zoom</div></section>
 <div class="controls"><button id="both" class="active">Both characters</button><button id="girl">Girl · Mini Rafaella</button><button id="boy">Boy</button></div>
-<p class="note">Two original, matching story characters are together in one scene. This is the first 3D character draft; we can refine their face, hair, clothes and proportions from your reference pictures.</p></main>
+<p class="note">A more natural character study with smaller heads, softer facial details and taller body proportions. This is still a stylized 3D preview, not photorealistic CGI.</p></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -25,7 +25,7 @@ scene.add(new THREE.HemisphereLight(0xfff5ed,0x71809a,2.0));
 const key=new THREE.DirectionalLight(0xffead7,3.0);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
 const fill=new THREE.DirectionalLight(0xd7e8ff,1.5);fill.position.set(5,4,4);scene.add(fill);
 const rim=new THREE.DirectionalLight(0xffd5e7,2.1);rim.position.set(2,5,-5);scene.add(rim);
-const M=(c,r=.65,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});
+const M=(c,r=.82,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});
 const skin=M('#edbd9a'),skinLight=M('#f6d0b0'),skinShade=M('#c98d70'),hairGirl=M('#e7b44f'),hairLight=M('#f8d77d'),hairBoy=M('#57392d'),hairHi=M('#80583f'),white=M('#fff9f0'),dark=M('#2d2020'),iris=M('#68402c',.28),pupil=M('#17131a',.2),glint=new THREE.MeshBasicMaterial({color:'#ffffff'}),pink=M('#e96b9e'),pinkLight=M('#f6a9c7'),blue=M('#4d91c5'),blueLight=M('#83c1e8'),denim=M('#426b9b'),sole=M('#e8e6e1');
 const floor=new THREE.Mesh(new THREE.CircleGeometry(10,80),M('#e9d9df'));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;floor.receiveShadow=true;scene.add(floor);
 function mesh(g,geo,ma,pos,scale,rot){const o=new THREE.Mesh(geo,ma);o.position.set(...pos);if(scale)o.scale.set(...scale);if(rot)o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
@@ -33,16 +33,16 @@ function sph(g,ma,p,s){return mesh(g,new THREE.SphereGeometry(1,40,32),ma,p,s)}
 function capsule(g,ma,a,b,r1,r2){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(g,new THREE.CylinderGeometry(r2,r1,d.length(),24,1),ma,A.clone().add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());sph(g,ma,a,[r1,r1,r1]);sph(g,ma,b,[r2,r2,r2]);return o}
 function curve(g,pts,r,ma){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const o=mesh(g,new THREE.TubeGeometry(c,36,r,12,false),ma,[0,0,0]);return o}
 const blinkLids=[];\nfunction face(g){ // detailed eye area, nose and smile\n for(const x of [-.205,.205]){
-  sph(g,white,[x,2.23,.365],[.112,.145,.065]);sph(g,iris,[x+.005,2.225,.421],[.073,.098,.035]);sph(g,pupil,[x+.008,2.22,.448],[.043,.067,.022]);sph(g,glint,[x-.018,2.27,.468],[.026,.031,.012]);sph(g,glint,[x+.034,2.19,.468],[.012,.014,.008]);
-  curve(g,[[x-.105,2.37,.38],[x-.04,2.405,.405],[x+.045,2.40,.405],[x+.105,2.36,.38]],.018,dark);\n  const lid=sph(g,skin,[x,2.23,.485],[.115,.002,.025]);blinkLids.push(lid);
+  sph(g,white,[x,2.23,.315],[.087,.112,.045]);sph(g,iris,[x+.004,2.225,.354],[.057,.076,.026]);sph(g,pupil,[x+.006,2.22,.374],[.033,.052,.018]);sph(g,glint,[x-.014,2.26,.389],[.019,.023,.009]);sph(g,glint,[x+.028,2.19,.389],[.009,.011,.006]);
+  curve(g,[[x-.085,2.33,.33],[x-.035,2.35,.35],[x+.035,2.35,.35],[x+.085,2.33,.33]],.012,dark);\n  const lid=sph(g,skin,[x,2.23,.485],[.115,.002,.025]);blinkLids.push(lid);
  }
- sph(g,skinLight,[0,2.105,.405],[.052,.075,.055]);
- sph(g,M('#d98e7d'),[-.32,2.06,.32],[.09,.045,.018]);sph(g,M('#d98e7d'),[.32,2.06,.32],[.09,.045,.018]);
- curve(g,[[-.105,1.99,.402],[-.055,1.955,.425],[0,1.95,.43],[.055,1.955,.425],[.105,1.99,.402]],.014,M('#873f48'));
+ sph(g,skinLight,[0,2.105,.345],[.038,.055,.035]);
+ sph(g,M('#d98e7d'),[-.29,2.06,.29],[.065,.032,.012]);sph(g,M('#d98e7d'),[.29,2.06,.29],[.065,.032,.012]);
+ curve(g,[[-.075,1.99,.35],[-.035,1.965,.365],[0,1.96,.37],[.035,1.965,.365],[.075,1.99,.35]],.011,M('#873f48'));
 }
 function body(g,shirt,shorts=false){
  sph(g,skin,[0,1.52,0],[.16,.2,.16]);
- sph(g,shirt,[0,1.34,0],[.39,.48,.255]);
+ sph(g,shirt,[0,1.34,0],[.37,.55,.235]);
  sph(g,shirt,[-.39,1.48,0],[.17,.2,.2]);sph(g,shirt,[.39,1.48,0],[.17,.2,.2]);
  capsule(g,skin,[-.48,1.4,.02],[-.57,.98,.12],.105,.09);capsule(g,skin,[.48,1.4,.02],[.57,.98,.12],.105,.09);
  sph(g,skin,[-.57,.96,.13],[.105,.11,.09]);sph(g,skin,[.57,.96,.13],[.105,.11,.09]);
@@ -51,17 +51,17 @@ function body(g,shirt,shorts=false){
 function legsAndShoes(g,shoeColor){for(const x of [-.19,.19]){capsule(g,skin,[x,.78,0],[x,.2,.01],.115,.09);sph(g,shoeColor,[x,.105,.12],[.19,.115,.31]);sph(g,sole,[x,.035,.13],[.19,.035,.30]);}}
 function makeGirl(){const g=new THREE.Group();g.position.x=-1.35;
  // dress with shaped bodice and flared skirt
- sph(g,pinkLight,[0,1.34,0],[.385,.46,.26]);
+ sph(g,pinkLight,[0,1.34,0],[.36,.53,.235]);
  mesh(g,new THREE.CylinderGeometry(.25,.62,.76,64,1),pink,[0,.78,0]);
  for(let i=0;i<8;i++){const a=i*Math.PI/4; sph(g,pinkLight,[Math.cos(a)*.43,.78,Math.sin(a)*.31],[.12,.37,.075]);}
  // neckline and waist ribbon
  curve(g,[[-.2,1.64,.19],[-.12,1.59,.245],[0,1.57,.255],[.12,1.59,.245],[.2,1.64,.19]],.035,white);
  sph(g,M('#fff0b8'),[0,1.08,.245],[.08,.055,.025]);
- const head=sph(g,skin,[0,2.12,0],[.48,.57,.405]);face(g);
+ const head=sph(g,skin,[0,2.12,0],[.405,.49,.345]);face(g);
  // ears
  for(const x of [-.47,.47]){sph(g,skin,[x,2.12,0],[.105,.15,.09]);sph(g,M('#d9957c'),[x*1.06,2.12,.055],[.045,.075,.025]);}
  // hair cap, fringe, side locks and braided pigtails
- sph(g,hairGirl,[0,2.52,-.025],[.51,.34,.43]);
+ sph(g,hairGirl,[0,2.49,-.025],[.43,.29,.36]);
  for(let i=0;i<7;i++){const x=-.34+i*.113;sph(g,hairLight,[x,2.47,.285],[.105,.17,.12]);}
  for(const side of [-1,1]){
   sph(g,hairGirl,[side*.43,2.27,-.02],[.14,.38,.34]);
@@ -84,7 +84,7 @@ function makeBoy(){const g=new THREE.Group();g.position.x=1.35;
  const head=sph(g,skin,[0,2.12,0],[.48,.57,.405]);face(g);
  for(const x of [-.47,.47])sph(g,skin,[x,2.12,0],[.105,.15,.09]);
  // layered swept hair, no single helmet shape
- sph(g,hairBoy,[0,2.51,-.025],[.51,.34,.43]);
+ sph(g,hairBoy,[0,2.49,-.025],[.43,.29,.36]);
  for(let i=0;i<9;i++){const x=-.39+i*.097;const y=2.56+Math.sin(i*.72)*.065;sph(g,i%3===0?hairHi:hairBoy,[x,y,.22],[.15,.18,.2]);}
  for(let i=0;i<4;i++){sph(g,hairHi,[-.34+i*.1,2.38,.32],[.13,.16,.1]);}
  legsAndShoes(g,blueLight);
