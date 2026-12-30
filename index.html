@@ -104,5 +104,6 @@ for(const [x,y,s] of [[-4,4,.7],[3.7,4.4,.9],[0,4.8,.5]]){const c=new THREE.Grou
 function show(which){girl.visible=which!=='boy';boy.visible=which!=='girl';document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.id===which));}
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>show(b.id)));
 const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};new ResizeObserver(resize).observe(host);
-let frame=0,nextBlink=150;\nfunction animate(){requestAnimationFrame(animate);frame++;const t=frame*.025;girl.position.y=Math.sin(t)*.018;boy.position.y=Math.sin(t+.7)*.018;girl.rotation.y=Math.sin(t*.55)*.025;boy.rotation.y=-Math.sin(t*.55+.5)*.025;if(frame>nextBlink){for(const lid of blinkLids)lid.scale.y=.13;setTimeout(()=>blinkLids.forEach(l=>l.scale.y=.002),130);nextBlink=frame+150+Math.random()*130;}controls.update();renderer.render(scene,camera)}animate();
+let frame=0,nextBlink=150;
+function animate(){requestAnimationFrame(animate);frame++;const t=frame*.025;girl.position.y=Math.sin(t)*.018;boy.position.y=Math.sin(t+.7)*.018;girl.rotation.y=Math.sin(t*.55)*.025;boy.rotation.y=-Math.sin(t*.55+.5)*.025;if(frame>nextBlink){for(const lid of blinkLids)lid.scale.y=.13;setTimeout(()=>blinkLids.forEach(l=>l.scale.y=.002),130);nextBlink=frame+150+Math.random()*130;}controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>
