@@ -32,10 +32,9 @@ function mesh(g,geo,ma,pos,scale,rot){const o=new THREE.Mesh(geo,ma);o.position.
 function sph(g,ma,p,s){return mesh(g,new THREE.SphereGeometry(1,40,32),ma,p,s)}
 function capsule(g,ma,a,b,r1,r2){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(g,new THREE.CylinderGeometry(r2,r1,d.length(),24,1),ma,A.clone().add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());sph(g,ma,a,[r1,r1,r1]);sph(g,ma,b,[r2,r2,r2]);return o}
 function curve(g,pts,r,ma){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const o=mesh(g,new THREE.TubeGeometry(c,36,r,12,false),ma,[0,0,0]);return o}
-function face(g){ // detailed eye area, nose and smile
- for(const x of [-.205,.205]){
+const blinkLids=[];\nfunction face(g){ // detailed eye area, nose and smile\n for(const x of [-.205,.205]){
   sph(g,white,[x,2.23,.365],[.112,.145,.065]);sph(g,iris,[x+.005,2.225,.421],[.073,.098,.035]);sph(g,pupil,[x+.008,2.22,.448],[.043,.067,.022]);sph(g,glint,[x-.018,2.27,.468],[.026,.031,.012]);sph(g,glint,[x+.034,2.19,.468],[.012,.014,.008]);
-  curve(g,[[x-.105,2.37,.38],[x-.04,2.405,.405],[x+.045,2.40,.405],[x+.105,2.36,.38]],.018,dark);
+  curve(g,[[x-.105,2.37,.38],[x-.04,2.405,.405],[x+.045,2.40,.405],[x+.105,2.36,.38]],.018,dark);\n  const lid=sph(g,skin,[x,2.23,.485],[.115,.002,.025]);blinkLids.push(lid);
  }
  sph(g,skinLight,[0,2.105,.405],[.052,.075,.055]);
  sph(g,M('#d98e7d'),[-.32,2.06,.32],[.09,.045,.018]);sph(g,M('#d98e7d'),[.32,2.06,.32],[.09,.045,.018]);
@@ -96,5 +95,5 @@ for(const [x,y,s] of [[-4,4,.7],[3.7,4.4,.9],[0,4.8,.5]]){const c=new THREE.Grou
 function show(which){girl.visible=which!=='boy';boy.visible=which!=='girl';document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.id===which));}
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>show(b.id)));
 const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};new ResizeObserver(resize).observe(host);
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+let frame=0,nextBlink=150;\nfunction animate(){requestAnimationFrame(animate);frame++;const t=frame*.025;girl.position.y=Math.sin(t)*.018;boy.position.y=Math.sin(t+.7)*.018;girl.rotation.y=Math.sin(t*.55)*.025;boy.rotation.y=-Math.sin(t*.55+.5)*.025;if(frame>nextBlink){for(const lid of blinkLids)lid.scale.y=.13;setTimeout(()=>blinkLids.forEach(l=>l.scale.y=.002),130);nextBlink=frame+150+Math.random()*130;}controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>
