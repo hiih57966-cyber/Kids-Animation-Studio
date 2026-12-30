@@ -57,7 +57,7 @@ function body(g,shirt,shorts=false){
  sph(g,shirt,[0,1.34,0],[.37,.55,.235]);
  sph(g,shirt,[-.39,1.48,0],[.17,.2,.2]);sph(g,shirt,[.39,1.48,0],[.17,.2,.2]);
  capsule(g,skin,[-.48,1.4,.02],[-.57,.98,.12],.105,.09);capsule(g,skin,[.48,1.4,.02],[.57,.98,.12],.105,.09);
- sph(g,skin,[-.57,.96,.13],[.105,.11,.09]);sph(g,skin,[.57,.96,.13],[.105,.11,.09]);
+
  if(shorts){sph(g,denim,[0,.82,0],[.37,.24,.24]);}
 }
 function legsAndShoes(g,shoeColor){for(const x of [-.19,.19]){capsule(g,skin,[x,.78,0],[x,.2,.01],.115,.09);sph(g,shoeColor,[x,.105,.12],[.19,.115,.31]);sph(g,sole,[x,.035,.13],[.19,.035,.30]);}}
@@ -98,7 +98,7 @@ function makeBoy(){const g=new THREE.Group();g.position.x=1.35;
  sph(g,blue,[0,1.30,0],[.43,.49,.28]);
  sph(g,blue,[-.39,1.48,0],[.18,.2,.2]);sph(g,blue,[.39,1.48,0],[.18,.2,.2]);
  capsule(g,skin,[-.49,1.39,.02],[-.56,1.02,.13],.115,.10);capsule(g,skin,[.49,1.39,.02],[.56,1.02,.13],.115,.10);
- sph(g,skin,[-.56,1.0,.13],[.11,.12,.1]);sph(g,skin,[.56,1.0,.13],[.11,.12,.1]);
+
  sph(g,denim,[0,.78,0],[.39,.25,.26]);
  // dinosaur print on the blue shirt
  const dino=M('#6b9e62'),dinoLight=M('#b5d98a');
