@@ -102,11 +102,32 @@ function makeBoy(){const g=new THREE.Group();g.position.x=1.35;
  for(const x of [-.20,.20]){capsule(g,skin,[x,.72,0],[x,.19,.01],.12,.095);sph(g,white,[x,.105,.12],[.20,.115,.31]);sph(g,M('#d94d50'),[x,.12,.29],[.15,.055,.09]);sph(g,sole,[x,.035,.13],[.20,.035,.30]);}
  return g}
 const girl=makeGirl(),boy=makeBoy();scene.add(girl,boy);
+// Collect the visible arm and leg pieces for a gentle looping walk cycle.
+function collectWalkParts(character){
+ const arms=[],legs=[];
+ character.traverse(o=>{
+  if(!o.isMesh) return;
+  const x=Math.abs(o.position.x),y=o.position.y;
+  if(x>.43 && y>.88 && y<1.55) arms.push(o);
+  if(x>.10 && x<.31 && y>.08 && y<.82) legs.push(o);
+ });
+ return {arms,legs};
+}
+const girlWalk=collectWalkParts(girl),boyWalk=collectWalkParts(boy);
 const cloudMat=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.32});
 for(const [x,y,s] of [[-4,4,.7],[3.7,4.4,.9],[0,4.8,.5]]){const c=new THREE.Group();for(let i=0;i<4;i++)sph(c,cloudMat,[i*.3,Math.sin(i)*.12,0],[s*.5,s*.25,s*.2]);c.position.set(x,y,-3);scene.add(c);}
 function show(which){girl.visible=which!=='boy';boy.visible=which!=='girl';document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.id===which));}
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>show(b.id)));
 const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};new ResizeObserver(resize).observe(host);
 let frame=0,nextBlink=150;
-function animate(){requestAnimationFrame(animate);frame++;const t=frame*.025;girl.position.y=Math.sin(t)*.018;boy.position.y=Math.sin(t+.7)*.018;girl.rotation.y=Math.sin(t*.55)*.025;boy.rotation.y=-Math.sin(t*.55+.5)*.025;if(frame>nextBlink){for(const lid of blinkLids)lid.scale.y=.13;setTimeout(()=>blinkLids.forEach(l=>l.scale.y=.002),130);nextBlink=frame+150+Math.random()*130;}controls.update();renderer.render(scene,camera)}animate();
+function animate(){requestAnimationFrame(animate);frame++;const t=frame*.025;
+ girl.position.y=Math.sin(t*2)*.025;boy.position.y=Math.sin(t*2+.7)*.025;
+ girl.rotation.y=Math.sin(t*.55)*.035;boy.rotation.y=-Math.sin(t*.55+.5)*.035;
+ // Alternating arm and leg swings make both characters feel gently alive.
+ for(const [parts,phase] of [[girlWalk,0],[boyWalk,.8]]){
+  parts.arms.forEach((o,i)=>{const side=o.position.x<0?-1:1;o.rotation.x=Math.sin(t*2.2+phase+side*Math.PI)*.16;});
+  parts.legs.forEach((o,i)=>{const side=o.position.x<0?-1:1;o.rotation.x=Math.sin(t*2.2+phase+side*Math.PI)*.11;});
+ }
+ if(frame>nextBlink){for(const lid of blinkLids)lid.scale.y=.13;setTimeout(()=>blinkLids.forEach(l=>l.scale.y=.002),130);nextBlink=frame+150+Math.random()*130;}
+ controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>
