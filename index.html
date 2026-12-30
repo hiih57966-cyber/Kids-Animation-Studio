@@ -74,8 +74,15 @@ function makeGirl(){const g=new THREE.Group();g.position.x=-1.35;
  // bow
  sph(g,pink,[.33,2.72,.08],[.17,.12,.075]);sph(g,pink,[.55,2.72,.08],[.17,.12,.075]);sph(g,M('#ffe5ef'),[.44,2.72,.13],[.05,.055,.035]);
  body(g,pinkLight);legsAndShoes(g,white);
- // decorative floral details on skirt
- for(let i=0;i<9;i++){const a=i*Math.PI*2/9;sph(g,white,[Math.cos(a)*.43,.76,Math.sin(a)*.31+.015],[.035,.045,.025]);}
+ // embroidered five-petal flowers around the skirt
+ const petal=M('#fff7e8'),flowerGold=M('#e9b85a');
+ for(let i=0;i<9;i++){
+  const a=i*Math.PI*2/9,fx=Math.cos(a)*.43,fz=Math.sin(a)*.31+.025,fy=.76;
+  for(let j=0;j<5;j++){const q=j*Math.PI*2/5;sph(g,petal,[fx+Math.cos(q)*.045,fy+Math.sin(q)*.045,fz],[.027,.034,.018]);}
+  sph(g,flowerGold,[fx,fy,fz+.018],[.022,.022,.012]);
+ }
+ // tiny white sneaker laces
+ for(const x of [-.19,.19])for(let j=0;j<2;j++)curve(g,[[x-.045,.15+j*.035,.385],[x,.17+j*.035,.405],[x+.045,.15+j*.035,.385]],.009,white);
  return g}
 function makeBoy(){const g=new THREE.Group();g.position.x=1.35;
  // soft toddler torso, rounded sleeves and little hands
@@ -99,7 +106,15 @@ function makeBoy(){const g=new THREE.Group();g.position.x=1.35;
  for(let i=0;i<11;i++){const x=-.42+i*.084;const y=2.55+Math.sin(i*.72)*.075;sph(g,i%3===0?hairHi:hairBoy,[x,y,.20],[.14,.17,.18]);}
  for(let i=0;i<5;i++){sph(g,hairHi,[-.36+i*.13,2.38,.30],[.12,.15,.10]);}
  sph(g,hairBoy,[-.43,2.36,.03],[.13,.20,.19]);sph(g,hairBoy,[.43,2.36,.03],[.13,.20,.19]);
- for(const x of [-.20,.20]){capsule(g,skin,[x,.72,0],[x,.19,.01],.12,.095);sph(g,white,[x,.105,.12],[.20,.115,.31]);sph(g,M('#d94d50'),[x,.12,.29],[.15,.055,.09]);sph(g,sole,[x,.035,.13],[.20,.035,.30]);}
+ for(const x of [-.20,.20]){
+  capsule(g,skin,[x,.72,0],[x,.19,.01],.12,.095);
+  sph(g,white,[x,.105,.12],[.20,.115,.31]);
+  sph(g,M('#d94d50'),[x,.12,.29],[.15,.055,.09]);
+  sph(g,sole,[x,.035,.13],[.20,.035,.30]);
+  for(let j=0;j<2;j++)curve(g,[[x-.055,.16+j*.035,.385],[x,.18+j*.035,.405],[x+.055,.16+j*.035,.385]],.009,white);
+ }
+ // small rounded dinosaur back spikes add a clearer printed-character silhouette
+ for(let i=0;i<4;i++)sph(g,dino,[.23+i*.035,1.36+i*.07,.27],[.045,.055,.035]);
  return g}
 const girl=makeGirl(),boy=makeBoy();scene.add(girl,boy);
 // Collect the visible arm and leg pieces for a gentle looping walk cycle.
