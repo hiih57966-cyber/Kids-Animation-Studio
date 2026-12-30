@@ -33,15 +33,24 @@ function sph(g,ma,p,s){return mesh(g,new THREE.SphereGeometry(1,40,32),ma,p,s)}
 function capsule(g,ma,a,b,r1,r2){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(g,new THREE.CylinderGeometry(r2,r1,d.length(),24,1),ma,A.clone().add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());sph(g,ma,a,[r1,r1,r1]);sph(g,ma,b,[r2,r2,r2]);return o}
 function curve(g,pts,r,ma){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const o=mesh(g,new THREE.TubeGeometry(c,36,r,12,false),ma,[0,0,0]);return o}
 const blinkLids=[];
-function face(g){ // detailed eye area, nose and smile
+function face(g){
+ const brow=M('#573b32'),lip=M('#a95c62'),cheek=M('#df9a8d');
  for(const x of [-.205,.205]){
-  sph(g,white,[x,2.23,.315],[.087,.112,.045]);sph(g,iris,[x+.004,2.225,.354],[.057,.076,.026]);sph(g,pupil,[x+.006,2.22,.374],[.033,.052,.018]);sph(g,glint,[x-.014,2.26,.389],[.019,.023,.009]);sph(g,glint,[x+.028,2.19,.389],[.009,.011,.006]);
-  curve(g,[[x-.085,2.33,.33],[x-.035,2.35,.35],[x+.035,2.35,.35],[x+.085,2.33,.33]],.012,dark);
-  const lid=sph(g,skin,[x,2.23,.485],[.115,.002,.025]);blinkLids.push(lid);
+  sph(g,skinShade,[x,2.235,.305],[.125,.155,.055]);
+  sph(g,white,[x,2.235,.345],[.105,.132,.052]);
+  sph(g,iris,[x+.004,2.23,.388],[.069,.091,.03]);
+  sph(g,pupil,[x+.006,2.225,.411],[.039,.062,.018]);
+  sph(g,glint,[x-.018,2.27,.427],[.022,.026,.01]);
+  sph(g,glint,[x+.03,2.20,.427],[.01,.013,.006]);
+  curve(g,[[x-.105,2.34,.34],[x-.06,2.39,.37],[x+.015,2.40,.375],[x+.095,2.36,.35]],.018,brow);
+  const lid=sph(g,skin,[x,2.235,.478],[.118,.002,.024]);blinkLids.push(lid);
  }
- sph(g,skinLight,[0,2.105,.345],[.038,.055,.035]);
- sph(g,M('#d98e7d'),[-.29,2.06,.29],[.065,.032,.012]);sph(g,M('#d98e7d'),[.29,2.06,.29],[.065,.032,.012]);
- curve(g,[[-.075,1.99,.35],[-.035,1.965,.365],[0,1.96,.37],[.035,1.965,.365],[.075,1.99,.35]],.011,M('#873f48'));
+ sph(g,skinLight,[0,2.12,.355],[.045,.075,.045]);
+ sph(g,skin,[0,2.075,.389],[.052,.039,.036]);
+ sph(g,cheek,[-.285,2.055,.31],[.075,.039,.014]);
+ sph(g,cheek,[.285,2.055,.31],[.075,.039,.014]);
+ curve(g,[[-.09,1.99,.355],[-.045,1.975,.38],[0,1.982,.385],[.045,1.975,.38],[.09,1.99,.355]],.014,lip);
+ sph(g,M('#7f3d49'),[0,1.958,.374],[.065,.018,.012]);
 }
 function body(g,shirt,shorts=false){
  sph(g,skin,[0,1.52,0],[.16,.2,.16]);
@@ -63,16 +72,16 @@ function makeGirl(){const g=new THREE.Group();g.position.x=-1.35;
  const head=sph(g,skin,[0,2.12,0],[.405,.49,.345]);face(g);
  // ears
  for(const x of [-.47,.47]){sph(g,skin,[x,2.12,0],[.105,.15,.09]);sph(g,M('#d9957c'),[x*1.06,2.12,.055],[.045,.075,.025]);}
- // hair cap, fringe, side locks and braided pigtails
- sph(g,hairGirl,[0,2.49,-.025],[.43,.29,.36]);
- for(let i=0;i<7;i++){const x=-.34+i*.113;sph(g,hairLight,[x,2.47,.285],[.105,.17,.12]);}
+ // redesigned long blonde waves, side-swept fringe and half-up bow
+ sph(g,hairGirl,[0,2.48,-.035],[.445,.31,.37]);
+ for(let i=0;i<8;i++){const x=-.34+i*.095;sph(g,i%2?hairLight:hairGirl,[x,2.48,.285],[.11,.145,.105]);}
  for(const side of [-1,1]){
-  sph(g,hairGirl,[side*.43,2.27,-.02],[.14,.38,.34]);
-  for(let j=0;j<7;j++){const y=2.18-j*.105;const x=side*(.48+Math.sin(j*.8)*.045);sph(g,j%2?hairLight:hairGirl,[x,y,-.015+j*.015],[.105,.12,.105]);}
-  sph(g,pink,[side*.49,1.51,.02],[.105,.07,.08]);
+  for(let j=0;j<5;j++){const y=2.26-j*.145,x=side*(.39+Math.sin(j*.9)*.045);sph(g,j%2?hairLight:hairGirl,[x,y,-.015+j*.012],[.13,.20,.14]);}
+  curve(g,[[side*.39,2.36,.10],[side*.49,2.13,.12],[side*.43,1.91,.13],[side*.52,1.72,.08]],.075,hairGirl);
  }
- // bow
- sph(g,pink,[.33,2.72,.08],[.17,.12,.075]);sph(g,pink,[.55,2.72,.08],[.17,.12,.075]);sph(g,M('#ffe5ef'),[.44,2.72,.13],[.05,.055,.035]);
+ for(let i=0;i<5;i++){const x=-.28+i*.13;sph(g,hairLight,[x,2.54-i*.025,.27],[.15,.105,.12],[0,0,-.24]);}
+ sph(g,hairGirl,[.02,2.76,-.015],[.18,.17,.17]);
+ sph(g,pink,[-.12,2.77,.11],[.14,.10,.06]);sph(g,pink,[.12,2.77,.11],[.14,.10,.06]);sph(g,M('#ffe5ef'),[0,2.77,.16],[.045,.05,.025]);
  body(g,pinkLight);legsAndShoes(g,white);
  // embroidered five-petal flowers around the skirt
  const petal=M('#fff7e8'),flowerGold=M('#e9b85a');
@@ -102,10 +111,11 @@ function makeBoy(){const g=new THREE.Group();g.position.x=1.35;
  const head=sph(g,skin,[0,2.12,0],[.46,.51,.385]);face(g);
  for(const x of [-.45,.45])sph(g,skin,[x,2.12,0],[.115,.15,.10]);
  sph(g,M('#54252a'),[0,1.975,.355],[.105,.085,.035]);sph(g,M('#e98288'),[0,1.94,.383],[.058,.026,.012]);
- sph(g,hairBoy,[0,2.49,-.025],[.43,.29,.36]);
- for(let i=0;i<11;i++){const x=-.42+i*.084;const y=2.55+Math.sin(i*.72)*.075;sph(g,i%3===0?hairHi:hairBoy,[x,y,.20],[.14,.17,.18]);}
- for(let i=0;i<5;i++){sph(g,hairHi,[-.36+i*.13,2.38,.30],[.12,.15,.10]);}
- sph(g,hairBoy,[-.43,2.36,.03],[.13,.20,.19]);sph(g,hairBoy,[.43,2.36,.03],[.13,.20,.19]);
+ // redesigned layered brown hair with a side-swept fringe and tapered sides
+ sph(g,hairBoy,[0,2.48,-.035],[.455,.30,.37]);
+ for(let i=0;i<9;i++){const x=-.37+i*.092,y=2.55+Math.sin(i*.55)*.035;sph(g,i%3===0?hairHi:hairBoy,[x,y,.20],[.13,.16,.16],[0,0,-.18]);}
+ for(let i=0;i<5;i++){const x=-.30+i*.13;sph(g,i%2?hairHi:hairBoy,[x,2.39+i*.018,.29],[.14,.13,.105],[0,0,-.3]);}
+ for(const side of [-1,1]){sph(g,hairBoy,[side*.42,2.30,-.005],[.12,.24,.22]);sph(g,hairHi,[side*.40,2.16,.06],[.09,.16,.15]);}
  for(const x of [-.20,.20]){
   capsule(g,skin,[x,.72,0],[x,.19,.01],.12,.095);
   sph(g,white,[x,.105,.12],[.20,.115,.31]);
